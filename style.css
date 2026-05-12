@@ -1,0 +1,766 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
+
+:root {
+  --accent: #d6e6f5;
+  --accent-soft: #eef5fc;
+  --accent-strong: #afbdc9;
+  --ink: #111111;
+  --line: #111111;
+  --paper: #ffffff;
+  --muted: #4d4d4d;
+  --calendar-row-height: clamp(134px, 8.1vw, 162px);
+  --weekly-insights-height: clamp(670px, 40.5vw, 810px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Roboto', Arial, Helvetica, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+  cursor: pointer;
+}
+
+.app {
+  width: min(1400px, calc(100vw - 220px));
+  margin: 0 auto;
+  padding: 82px 0 64px;
+}
+
+.theme-picker {
+  position: fixed;
+  top: 22px;
+  left: 22px;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.folder-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.folder-button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.folder-button svg {
+  display: block;
+  width: 38px;
+  height: 35px;
+}
+
+.folder-label {
+  margin-top: 2px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-transform: lowercase;
+}
+
+.swatches {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: 0 22px 46px rgb(0 0 0 / 10%);
+}
+
+.swatches[hidden] {
+  display: none;
+}
+
+.swatch {
+  width: 29px;
+  height: 29px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--swatch-color);
+}
+
+.swatch.active {
+  outline: 2.5px solid var(--line);
+  outline-offset: 3px;
+}
+
+.month-controls {
+  display: grid;
+  grid-template-columns: 72px auto 72px;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  margin-bottom: 24px;
+}
+
+.month-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border: 3px solid var(--accent);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 2.75rem;
+  font-weight: 500;
+  line-height: 0;
+  padding: 0 0 7px;
+}
+
+.month-arrow.is-hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.month-controls h2 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: clamp(285px, 29vw, 390px);
+  min-height: clamp(76px, 6.8vw, 96px);
+  margin: 0;
+  padding: 0 18px;
+  color: var(--accent-strong);
+  font-size: clamp(2.35rem, 3.7vw, 3.8rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.calendar-stage {
+  display: grid;
+  grid-template-columns: clamp(820px, 54vw, 1040px) clamp(260px, 18vw, 300px);
+  align-items: start;
+  justify-content: center;
+  gap: clamp(36px, 3.4vw, 54px);
+  width: 100%;
+}
+
+.calendar-wrap {
+  width: 100%;
+}
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 12px;
+  text-align: center;
+  font-size: clamp(0.95rem, 1.15vw, 1.12rem);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border: 1.5px solid var(--line);
+  background: var(--line);
+  gap: 0;
+}
+
+.day {
+  position: relative;
+  min-height: var(--calendar-row-height);
+  border: 0;
+  border-right: 1.5px solid var(--line);
+  border-bottom: 1.5px solid var(--line);
+  background: var(--paper);
+  text-align: left;
+}
+
+.day:nth-child(7n) {
+  border-right: 0;
+}
+
+.day:nth-last-child(-n + 7) {
+  border-bottom: 0;
+}
+
+.day.empty {
+  background: var(--paper);
+}
+
+.day.selected {
+  box-shadow: inset 0 0 0 4px var(--accent);
+}
+
+.day-number {
+  position: absolute;
+  top: clamp(10px, 1vw, 15px);
+  left: clamp(10px, 1vw, 15px);
+  display: grid;
+  place-items: center;
+  min-width: clamp(32px, 2.45vw, 40px);
+  height: clamp(32px, 2.45vw, 40px);
+  padding: 0 clamp(8px, 0.8vw, 11px);
+  border-radius: 999px;
+  background: var(--accent);
+  font-size: clamp(0.88rem, 0.9vw, 1.05rem);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.sleep-moon {
+  position: absolute;
+  left: clamp(11px, 1vw, 15px);
+  bottom: clamp(11px, 1vw, 15px);
+  width: clamp(18px, 1.55vw, 25px);
+  height: clamp(18px, 1.55vw, 25px);
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--moon-color);
+}
+
+.sleep-moon::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 38%;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--paper);
+}
+
+.calendar-mood {
+  position: absolute;
+  top: clamp(9px, 0.9vw, 14px);
+  right: clamp(9px, 0.9vw, 14px);
+  width: clamp(25px, 1.9vw, 32px);
+  height: clamp(25px, 1.9vw, 32px);
+  color: var(--line);
+}
+
+.calendar-mood svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.calendar-mood circle:first-child {
+  fill: var(--paper);
+  stroke: currentColor;
+  stroke-width: 3;
+}
+
+.calendar-mood .eye {
+  fill: currentColor;
+}
+
+.calendar-mood .mouth {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+
+.calendar-habit-dots {
+  position: absolute;
+  right: clamp(11px, 1vw, 15px);
+  bottom: clamp(11px, 1vw, 15px);
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: 42px;
+}
+
+.calendar-habit-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent-strong);
+}
+
+.weekly-insights {
+  margin-top: clamp(28px, 2.5vw, 34px);
+  height: var(--weekly-insights-height);
+  padding: 18px 16px 16px;
+  border: 3px solid var(--accent);
+  border-radius: 22px;
+  background: var(--accent);
+}
+
+.weekly-insights h3 {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  font-weight: 900;
+  text-transform: lowercase;
+}
+
+.weekly-insights p {
+  min-height: 20px;
+  margin: 0 0 16px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.weekly-cards {
+  display: grid;
+  gap: 14px;
+}
+
+.weekly-card h4 {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  font-weight: 900;
+  text-transform: lowercase;
+}
+
+.weekly-graph {
+  min-height: 92px;
+}
+
+.weekly-graph svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.weekly-graph .sleep-line {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.weekly-graph .y-grid {
+  stroke: rgb(0 0 0 / 15%);
+  stroke-width: 1.2;
+}
+
+.weekly-graph .axis-label {
+  fill: var(--ink);
+  font-size: 0.68rem;
+  font-weight: 900;
+  text-anchor: start;
+}
+
+.weekly-graph circle {
+  fill: var(--line);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.weekly-labels {
+  display: flex;
+  justify-content: space-between;
+  padding-left: var(--label-space, 56px);
+  padding-right: var(--right-space, 14px);
+  margin-top: 2px;
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 900;
+  text-align: center;
+}
+
+.weekly-labels span {
+  display: flex;
+  justify-content: center;
+  width: 0;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(280px, 1fr);
+  align-items: start;
+  gap: clamp(26px, 3vw, 44px);
+  width: min(1040px, 100%);
+  margin: 46px auto 0;
+}
+
+.day-panel {
+  padding: 22px;
+  border: 3px solid var(--accent);
+  border-radius: 18px;
+  background: var(--paper);
+  text-align: center;
+}
+
+.day-heading {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.day-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--accent);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 0;
+  padding: 0 0 6px;
+}
+
+.day-arrow.is-hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.day-name {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+
+.day-panel h2 {
+  margin: 0;
+  font-size: 2.15rem;
+  line-height: 1;
+}
+
+form {
+  display: grid;
+  gap: 12px;
+  text-align: left;
+}
+
+label,
+fieldset {
+  display: grid;
+  gap: 6px;
+}
+
+label span,
+legend {
+  color: var(--muted);
+  font-weight: 700;
+  text-transform: lowercase;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  border: 2px solid #e2e2e2;
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: #fbfbfb;
+}
+
+textarea {
+  resize: vertical;
+}
+
+fieldset {
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.segmented,
+.rating-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.segmented label,
+.rating-option {
+  position: relative;
+}
+
+.segmented input,
+.rating-option input,
+.circle-check input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmented span,
+.rating-option span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  border: 2px solid #e2e2e2;
+  border-radius: 999px;
+  background: #fbfbfb;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.segmented span {
+  padding: 7px 11px;
+}
+
+.segmented input:checked + span,
+.rating-option input:checked + span {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.rating-option span {
+  width: 38px;
+  height: 38px;
+}
+
+.face-option .mood-face {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+}
+
+.mood-face svg {
+  width: 100%;
+  height: 100%;
+}
+
+.mood-face circle:first-child {
+  fill: #ffffff;
+  stroke: currentColor;
+  stroke-width: 3;
+}
+
+.mood-face .eye {
+  fill: currentColor;
+}
+
+.mood-face .mouth {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
+.face-option input:checked + .mood-face circle:first-child {
+  fill: var(--accent);
+  stroke: var(--line);
+}
+
+.habit-list {
+  display: grid;
+  gap: 8px;
+}
+
+.empty-habits {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.habit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: #fbfbfb;
+}
+
+.circle-check {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+}
+
+.circle-check span {
+  flex: 0 0 auto;
+  width: 19px;
+  height: 19px;
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  background: var(--paper);
+}
+
+.circle-check input:checked + span {
+  background: var(--accent);
+}
+
+.circle-check strong {
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+
+.habit-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+.edit-habit-input {
+  min-width: 0;
+  padding: 7px 10px;
+}
+
+.edit-habit,
+.delete-habit,
+.habit-add button {
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: var(--accent);
+  font-weight: 900;
+}
+
+.edit-habit,
+.delete-habit {
+  flex: 0 0 auto;
+  font-size: 0.82rem;
+}
+
+.edit-habit {
+  background: var(--accent-soft);
+}
+
+.delete-habit {
+  background: #efefef;
+}
+
+.habit-add {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+fieldset input {
+  width: auto;
+}
+
+.form-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.form-actions button {
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: var(--accent);
+  font-weight: 900;
+}
+
+.form-actions button:last-child {
+  background: #efefef;
+}
+
+.analytics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+}
+
+.analytics article {
+  min-height: 96px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--accent-soft);
+}
+
+.analytics article:last-child {
+  grid-column: 1 / -1;
+}
+
+.analytics span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.analytics strong {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+#popularHabit {
+  font-size: 1.35rem;
+  overflow-wrap: anywhere;
+}
+
+.streaks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.streaks p {
+  margin: 0;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.streaks span {
+  margin-bottom: 6px;
+  font-size: 0.82rem;
+}
+
+.streaks strong {
+  font-size: 1.05rem;
+}
+
+@media (max-width: 1050px) {
+  .app {
+    width: min(920px, calc(100vw - 44px));
+    padding-top: 96px;
+  }
+
+  .calendar-stage {
+    grid-template-columns: 1fr;
+  }
+
+  .weekly-insights {
+    width: min(420px, 100%);
+    height: auto;
+    margin: 26px auto 0;
+  }
+
+  .dashboard {
+    grid-template-columns: 1fr;
+    width: min(720px, 100%);
+  }
+
+  .day {
+    min-height: 126px;
+  }
+
+  .analytics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
